@@ -1,0 +1,6 @@
+<div class="admin-tabs mb-4" aria-label="Admin sections">
+  <a class="admin-tab{% if request.resolver_match.url_name == 'admin_dashboard' %} active{% endif %}" href="{% url 'admin_dashboard' %}">Dashboard</a>
+  <a class="admin-tab{% if request.resolver_match.url_name == 'admin_reports' or request.resolver_match.url_name == 'admin_report_detail' or request.resolver_match.url_name == 'admin_report_edit' %} active{% endif %}" href="{% url 'admin_reports' %}">All reports</a>
+  <a class="admin-tab{% if request.resolver_match.url_name == 'admin_claims' or request.resolver_match.url_name == 'admin_claim_detail' or request.resolver_match.url_name == 'admin_claim_decision' %} active{% endif %}" href="{% url 'admin_claims' %}">Claim requests</a>
+  <a class="admin-tab{% if request.resolver_match.url_name == 'admin_users' or request.resolver_match.url_name == 'admin_user_detail' %} active{% endif %}" href="{% url 'admin_users' %}">Manage users</a>
+</div>

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Delete user | FindBack Admin{% endblock %}
+{% block content %}
+<div class="container narrow py-5">{% include "admin/_nav.html" %}
+  <div class="form-panel"><span class="eyebrow">Confirm action</span><h1 class="h2 mt-2">Delete this user?</h1><p>This permanently deletes the account for <strong>{{ account.username }}</strong>. Any reports and claims associated with the account will also be removed. This cannot be undone.</p>
+    <form method="post">{% csrf_token %}<button class="btn btn-danger">Delete user</button> <a class="btn btn-light" href="{% url 'admin_user_detail' account.pk %}">Cancel</a></form>
+  </div>
+</div>
+{% endblock %}

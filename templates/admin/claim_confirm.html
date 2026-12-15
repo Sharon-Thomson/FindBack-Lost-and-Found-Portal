@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Confirm claim decision | FindBack Admin{% endblock %}
+{% block content %}
+<div class="container narrow py-5">{% include "admin/_nav.html" %}
+  <div class="form-panel"><span class="eyebrow">Confirm decision</span><h1 class="h2 mt-2">{% if decision == 'approve' %}Approve claim?{% else %}Reject claim?{% endif %}</h1>
+    <p>You are about to {{ decision }} <strong>{{ claim.claimant.username }}</strong>'s claim for <strong>{{ claim.item.title }}</strong>.</p>
+    {% if decision == 'approve' %}<p>Approving this request will also mark the item as Claimed.</p>{% endif %}
+    <blockquote class="claim-quote">{{ claim.message }}</blockquote>
+    <form method="post">{% csrf_token %}<button class="btn {% if decision == 'approve' %}btn-primary{% else %}btn-danger{% endif %}">Confirm {{ decision }}</button> <a class="btn btn-light" href="{% url 'admin_claim_detail' claim.pk %}">Cancel</a></form>
+  </div>
+</div>
+{% endblock %}

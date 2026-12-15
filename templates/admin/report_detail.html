@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ report.title }} | FindBack Admin{% endblock %}
+{% block content %}
+<div class="container py-5">
+  {% include "admin/_nav.html" %}
+  <a class="text-link" href="{% url 'admin_reports' %}">&larr; Back to all reports</a>
+  <div class="row g-4 mt-2">
+    <div class="col-lg-6">{% if report.image %}<img class="detail-image" src="{{ report.image.url }}" alt="{{ report.title }}">{% else %}<div class="detail-placeholder">✧</div>{% endif %}</div>
+    <div class="col-lg-6"><span class="tag {% if report.item_type == 'LOST' %}tag-lost{% else %}tag-found{% endif %}">{{ report.get_item_type_display }} · {{ report.get_status_display }}</span><h1 class="mt-3">{{ report.title }}</h1><p class="muted">{{ report.category }} · {{ report.location }}</p><p>{{ report.description }}</p>
+      <div class="admin-detail-list"><div><small>Event date</small><strong>{{ report.event_date|date:"M j, Y" }}</strong></div><div><small>Submitted</small><strong>{{ report.created_at|date:"M j, Y, g:i a" }}</strong></div><div><small>Reported by</small><strong><a href="{% url 'admin_user_detail' report.reported_by_id %}">{{ report.reported_by.get_full_name|default:report.reported_by.username }}</a></strong></div><div><small>Contact email</small><strong>{{ report.contact_email }}</strong></div></div>
+      <form method="post" action="{% url 'admin_report_status' report.pk %}" class="form-panel mt-4">{% csrf_token %}<label class="form-label" for="detail-status">Update status</label><div class="d-flex gap-2"><select class="form-select" id="detail-status" name="status">{% for value,label in report.STATUS_CHOICES %}<option value="{{ value }}"{% if report.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn btn-primary">Save status</button></div></form>
+      <div class="d-flex flex-wrap gap-2 mt-3"><a class="btn btn-outline-dark" href="{% url 'admin_report_edit' report.pk %}">Edit report</a><a class="btn btn-outline-danger" href="{% url 'admin_report_delete' report.pk %}">Delete report</a></div>
+    </div>
+  </div>
+  <section class="mt-5"><h2 class="h4">Claims for this report</h2>{% for claim in report.claims.all %}<div class="admin-row"><span><a href="{% url 'admin_claim_detail' claim.pk %}">{{ claim.claimant.username }}</a> · {{ claim.get_status_display }}</span><span class="muted">{{ claim.created_at|date:"M j, Y" }}</span></div>{% empty %}<p class="muted">No claims have been submitted for this report.</p>{% endfor %}</section>
+</div>
+{% endblock %}

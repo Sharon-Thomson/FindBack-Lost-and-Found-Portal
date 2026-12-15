@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Admin dashboard | FindBack{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow">FindBack administration</span><h1>Dashboard</h1><p class="muted mb-0">A live view of community reports, claims and members.</p></div></section>
+<div class="container py-4" id="admin-dashboard" data-stats-url="{% url 'admin_dashboard_stats' %}">
+  {% include "admin/_nav.html" %}
+  <div class="row g-3 mb-5">
+    <div class="col-6 col-lg-4"><a class="admin-stat" href="{% url 'admin_users' %}"><span>Registered users</span><strong data-stat="total_users">{{ total_users }}</strong><small>All accounts</small></a></div>
+    <div class="col-6 col-lg-4"><a class="admin-stat" href="{% url 'admin_reports' %}?type=LOST"><span>Lost reports</span><strong data-stat="total_lost">{{ total_lost }}</strong><small>All lost items</small></a></div>
+    <div class="col-6 col-lg-4"><a class="admin-stat" href="{% url 'admin_reports' %}?type=FOUND"><span>Found reports</span><strong data-stat="total_found">{{ total_found }}</strong><small>All found items</small></a></div>
+    <div class="col-6 col-lg-4"><a class="admin-stat" href="{% url 'admin_claims' %}"><span>Claim requests</span><strong data-stat="total_claims">{{ total_claims }}</strong><small>All submissions</small></a></div>
+    <div class="col-6 col-lg-4"><a class="admin-stat" href="{% url 'admin_claims' %}?status=PENDING"><span>Pending claims</span><strong data-stat="pending_claims">{{ pending_claims }}</strong><small>Waiting for review</small></a></div>
+    <div class="col-6 col-lg-4"><a class="admin-stat" href="{% url 'admin_reports' %}?status=RETURNED"><span>Returned items</span><strong data-stat="returned_items">{{ returned_items }}</strong><small>Successfully returned</small></a></div>
+  </div>
+  <div class="d-flex justify-content-between align-items-end mb-3"><div><span class="eyebrow">Community board</span><h2 class="h3 mb-0">Recent reports</h2></div><a class="text-link" href="{% url 'admin_reports' %}">Manage reports &rarr;</a></div>
+  <div class="table-responsive admin-table-wrap mb-5">
+    <table class="table align-middle mb-0"><thead><tr><th>Item</th><th>Type</th><th>Location</th><th>Reported by</th><th>Submitted</th><th>Status</th></tr></thead><tbody>
+      {% for report in recent_reports %}<tr><td><a href="{% url 'admin_report_detail' report.pk %}">{{ report.title }}</a><div class="small muted">{{ report.category }}</div></td><td>{{ report.get_item_type_display }}</td><td>{{ report.location }}</td><td>{{ report.reported_by.username }}</td><td>{{ report.created_at|date:"M j, Y" }}</td><td><span class="status-pill">{{ report.get_status_display }}</span></td></tr>
+      {% empty %}<tr><td colspan="6"><div class="empty-state">No reports have been submitted yet.</div></td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  <div class="d-flex justify-content-between align-items-end mb-3"><div><span class="eyebrow">Ownership review</span><h2 class="h3 mb-0">Recent claim requests</h2></div><a class="text-link" href="{% url 'admin_claims' %}">Review claims &rarr;</a></div>
+  <div class="table-responsive admin-table-wrap">
+    <table class="table align-middle mb-0"><thead><tr><th>Item</th><th>Claimant</th><th>Submitted</th><th>Status</th><th></th></tr></thead><tbody>
+      {% for claim in recent_claims %}<tr><td>{{ claim.item.title }}</td><td>{{ claim.claimant.username }}</td><td>{{ claim.created_at|date:"M j, Y" }}</td><td><span class="status-pill">{{ claim.get_status_display }}</span></td><td><a class="text-link" href="{% url 'admin_claim_detail' claim.pk %}">View</a></td></tr>
+      {% empty %}<tr><td colspan="5"><div class="empty-state">No claim requests have been submitted yet.</div></td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/admin-dashboard.js' %}" defer></script>{% endblock %}

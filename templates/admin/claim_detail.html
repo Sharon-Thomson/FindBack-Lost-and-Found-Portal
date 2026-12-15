@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Claim for {{ claim.item.title }} | FindBack Admin{% endblock %}
+{% block content %}
+<div class="container py-5">{% include "admin/_nav.html" %}
+  <a class="text-link" href="{% url 'admin_claims' %}">&larr; Back to claim requests</a>
+  <div class="row g-4 mt-2">
+    <div class="col-lg-6"><span class="eyebrow">Claim message</span><h1 class="h2 mt-2">Claim for {{ claim.item.title }}</h1><div class="form-panel"><p>{{ claim.message|linebreaksbr }}</p><div class="admin-detail-list"><div><small>Claimant</small><strong><a href="{% url 'admin_user_detail' claim.claimant_id %}">{{ claim.claimant.get_full_name|default:claim.claimant.username }}</a></strong></div><div><small>Submitted</small><strong>{{ claim.created_at|date:"M j, Y, g:i a" }}</strong></div><div><small>Current status</small><strong>{{ claim.get_status_display }}</strong></div></div></div>
+      {% if claim.status == 'PENDING' %}<div class="d-flex flex-wrap gap-2 mt-3"><a class="btn btn-primary" href="{% url 'admin_claim_decision' claim.pk 'approve' %}">Approve claim</a><a class="btn btn-outline-danger" href="{% url 'admin_claim_decision' claim.pk 'reject' %}">Reject claim</a></div>{% else %}<p class="muted mt-3">This claim has already been reviewed and cannot be changed here.</p>{% endif %}
+    </div>
+    <div class="col-lg-6"><span class="eyebrow">Complete item report</span><div class="form-panel mt-2">{% if claim.item.image %}<img class="detail-image mb-3" src="{{ claim.item.image.url }}" alt="{{ claim.item.title }}">{% else %}<div class="detail-placeholder mb-3">✧</div>{% endif %}<h2 class="h3">{{ claim.item.title }}</h2><p class="muted">{{ claim.item.get_item_type_display }} · {{ claim.item.category }} · {{ claim.item.location }}</p><p>{{ claim.item.description }}</p><p class="small muted mb-1">Event date: {{ claim.item.event_date|date:"M j, Y" }}</p><p class="small muted mb-1">Reported by: <a href="{% url 'admin_user_detail' claim.item.reported_by_id %}">{{ claim.item.reported_by.username }}</a></p><p class="small muted mb-0">Contact email: {{ claim.item.contact_email }}</p></div></div>
+  </div>
+</div>
+{% endblock %}

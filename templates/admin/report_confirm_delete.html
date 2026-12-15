@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Delete report | FindBack Admin{% endblock %}
+{% block content %}
+<div class="container narrow py-5">{% include "admin/_nav.html" %}
+  <div class="form-panel"><span class="eyebrow">Confirm action</span><h1 class="h2 mt-2">Delete this report?</h1><p>This will permanently delete <strong>{{ report.title }}</strong> and its associated claim requests. This cannot be undone.</p>
+    <form method="post">{% csrf_token %}<button class="btn btn-danger">Delete report</button> <a class="btn btn-light" href="{% url 'admin_report_detail' report.pk %}">Cancel</a></form>
+  </div>
+</div>
+{% endblock %}

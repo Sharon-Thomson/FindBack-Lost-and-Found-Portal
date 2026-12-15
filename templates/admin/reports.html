@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}All reports | FindBack Admin{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><span class="eyebrow">FindBack administration</span><h1>All reports</h1><p class="muted mb-0">Search, review and update lost and found reports.</p></div></section>
+<div class="container py-4">
+  {% include "admin/_nav.html" %}
+  <form method="get" class="filter-bar mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-lg-5"><label class="form-label" for="report-search">Search reports</label><input id="report-search" class="form-control" type="search" name="q" value="{{ q }}" placeholder="Item, description, location or username"></div>
+      <div class="col-6 col-lg-2"><label class="form-label" for="report-type">Type</label><select class="form-select" id="report-type" name="type"><option value="">All types</option>{% for value,label in type_choices %}<option value="{{ value }}"{% if kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="col-6 col-lg-2"><label class="form-label" for="report-category">Category</label><select class="form-select" id="report-category" name="category"><option value="">All categories</option>{% for value in categories %}<option value="{{ value }}"{% if selected_category == value %} selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+      <div class="col-6 col-lg-2"><label class="form-label" for="report-status">Status</label><select class="form-select" id="report-status" name="status"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+      <div class="col-6 col-lg-1 d-grid"><button class="btn btn-primary">Filter</button></div>
+    </div>
+  </form>
+  <div class="table-responsive admin-table-wrap">
+    <table class="table align-middle mb-0"><thead><tr><th>Item</th><th>Type</th><th>Category</th><th>Location</th><th>Date</th><th>Reported by</th><th>Status</th><th>Manage</th></tr></thead><tbody>
+    {% for report in reports %}
+      <tr>
+        <td><a href="{% url 'admin_report_detail' report.pk %}">{{ report.title }}</a></td><td>{{ report.get_item_type_display }}</td><td>{{ report.category }}</td><td>{{ report.location }}</td><td>{{ report.event_date|date:"M j, Y" }}</td><td>{{ report.reported_by.username }}</td>
+        <td><form method="post" action="{% url 'admin_report_status' report.pk %}" class="d-flex gap-1">{% csrf_token %}<select class="form-select form-select-sm" name="status" aria-label="Status for {{ report.title }}">{% for value,label in status_choices %}<option value="{{ value }}"{% if report.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn btn-sm btn-outline-dark">Save</button></form></td>
+        <td><div class="d-flex gap-2"><a class="text-link" href="{% url 'admin_report_edit' report.pk %}">Edit</a><a class="text-link" href="{% url 'admin_report_delete' report.pk %}">Delete</a></div></td>
+      </tr>
+    {% empty %}<tr><td colspan="8"><div class="empty-state">No reports match these filters.</div></td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</div>
+{% endblock %}
